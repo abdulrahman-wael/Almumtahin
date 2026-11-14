@@ -1,5 +1,5 @@
-from fastapi import APIRouter
 import os
+from fastapi import APIRouter
 
 base_router = APIRouter(
     prefix='/base',

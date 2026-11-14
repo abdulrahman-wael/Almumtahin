@@ -26,6 +26,12 @@ uv init
 
 # Run the server
 
+from the root of the project go to the `src` folder
+
 ```bash
-uv run fastapi dev main.py 
+cd ./src
+```
+
+```bash
+uv run fastapi dev main.py
 ```

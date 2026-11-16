@@ -33,8 +33,12 @@ cp .env.example .env
 ```
 
 2. update the values of the .env file including the `MISTRAL_API_KEY` value. get a key from [here]()
-3. from the root folder run the following command.
+3. from the root folder run the following two command.
 
 ```bash
-cd ./src && uv run fastapi dev main.py
+cd ./src
+```
+
+```bash
+uv run fastapi dev main.py
 ```

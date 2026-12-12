@@ -1,44 +1,49 @@
-# mini-RAG
+# Almumtahin - المُمتحِن
 
-This is an example application that I want to put into production. It uses the RAG technology trend
+A quiz generation platform that uses RAG to extract data from learning materials.
+
+[huge thanks for Eng. Abu Bakr Soliman for his contribution 'mini-RAG']
 
 ---
 
-# Requirements
-
-- python >= 3.13
-
-install python via uv
+# Installation
 
 1. first install uv from [here](https://docs.astral.sh/uv/getting-started/installation/)
-2. initialize uv in an empty directory
+2. clone the repo and sync the environment
 
 ```bash
-cd . mini-rag
-uv pyton install 3.13
-```
-
-3. activate the environment
-
-```bash
-uv init
+cd . almumtahin
+git clone https://github.com/abdulrahman-wael/Almumtahin.git
+uv sync
 ```
 
 # Setup and Run
 
-1. copy the `.env.example` file and rename it `.env`
+1. copy the project's `.env.example` file and rename it `.env`
 
 ```bash
 cp .env.example .env
 ```
 
 2. update the values of the .env file including the `MISTRAL_API_KEY` value. get a key from [here]()
-3. from the root folder run the following two command.
+3. copy docker `.env` (from the root folder run the following)
+
+```Shell
+cd ./docker
+cp .env.example .env
+```
+
+5. update docker `.env` manually
+6. run docker compose services (from the root folder run the following)
+
+```Shell
+cd ./docker
+sudo docker compose up -d
+```
+
+7. run FastAPI server (from the root folder run the following)
 
 ```bash
 cd ./src
-```
-
-```bash
-uv run fastapi dev main.py
+uv run fastapi dev main.py --host 0.0.0.0 --port 5000
 ```

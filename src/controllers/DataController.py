@@ -1,9 +1,11 @@
-from fastapi import UploadFile
-from ..models import ResponseSignal
-from .BaseController import BaseController
-from .ProjectController import ProjectController
 import re
+
+from fastapi import UploadFile
 from pathlib import Path
+
+from .BaseController import BaseController
+from ..models import ResponseSignal
+from .ProjectController import ProjectController
 
 class DataController(BaseController):
     def __init__(self):
@@ -24,15 +26,17 @@ class DataController(BaseController):
         cleanded_filename = self.get_clean_filename(
             orig_file_name=orig_file_name
         )
-        new_file_path = Path(project_path) / cleanded_filename / random_string
+        new_file_path = Path(project_path) / (random_string + '_' + cleanded_filename)
 
-        while(Path(new_file_path).exists):
+        while(Path(new_file_path).exists()):
             random_string = self.generate_random_string()
-            new_file_path = Path(project_path) / cleanded_filename / random_string
+            new_file_path = Path(project_path) / (random_string + '_' + cleanded_filename)
+
+        new_file_path.parent.mkdir(parents=True, exist_ok=True)
 
         return new_file_path, Path(cleanded_filename) / random_string
 
     def get_clean_filename(self, orig_file_name: str):
-        cleanded_filename = re.sub(r'[^\w.]', '', orig_file_name.strip()) # TODO what is this!!
+        cleanded_filename = re.sub(r'[^\w.]', '', orig_file_name.strip())
         cleanded_filename = cleanded_filename.replace(" ", "_")
         return cleanded_filename

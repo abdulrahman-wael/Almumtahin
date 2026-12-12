@@ -65,3 +65,55 @@ async def upload_data(request: Request, project_id: str, file: UploadFile,
                 'file_id': str(file_id)
             }
     )
+
+@data_router.post('/process/{project_id}')
+async def process_endpoint(request: Request, project_id: str, process_request: ProcessRequest):
+    project_model = ProjectModel(
+        db_client=request.app.db_client
+    )
+
+    project = await project_model.get_project_or_create_one(
+        project_id=project_id
+    )
+    
+    
+    process_controller = ProcessController(project_id=project_id)
+    file_content = process_controller.get_file_content(file_id= process_request.file_id)
+    chunks = process_controller.get_file_chunks(file_content= file_content, 
+                                                chunk_size = process_request.chunk_size, 
+                                                chunk_overlap=process_request.overlap_size)
+    
+    if chunks is None or len(chunks) == 0:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content={
+                "signal": ResponseSignal.PROCESSING_FAILED.value
+            }
+        )
+    file_chunks_records = [
+        DataChunk(
+            chunk_text=chunk.page_content,
+            chunk_metadata=chunk.metadata,
+            chunk_order=i+1,
+            chunk_project_id=project.id,
+        )
+        for i, chunk in enumerate(chunks)
+    ]
+
+    chunk_model = await DataChunkModel.create_instance(
+        db_client=request.app.db_client
+    )
+
+    if process_request.do_reset == 1:
+        _ = await chunk_model.delete_chunks_by_project_id(
+            project_id=project.id
+        )
+
+    no_records = await chunk_model.insert_many_chunks(chunk_list=file_chunks_records)
+
+    return JSONResponse(
+        content={
+            "signal": ResponseSignal.PROCESSING_SUCCCEDED.value,
+            "inserted_chunks": no_records
+        }
+    )

@@ -1,7 +1,7 @@
 import logging
 
 import aiofiles
-from fastapi import APIRouter, UploadFile, Depends, status
+from fastapi import APIRouter, UploadFile, Depends, status, Request
 from fastapi.responses import JSONResponse
 
 from ..controllers import DataController, ProcessController, ProjectController
@@ -19,8 +19,16 @@ data_router = APIRouter(
 
 
 @data_router.post('/upload/{project_id}')
-async def upload_data(project_id: str, file: UploadFile,
+async def upload_data(request: Request, project_id: str, file: UploadFile,
                         app_settings: Settings = Depends(get_settings)):
+
+    project_model = await ProjectModel.create_instance(
+        db_client=request.app.db_client
+    )
+
+    project = await project_model.get_project_or_create_one(
+        project_id=project_id
+    )
 
     data_controller = DataController()
     is_valid, signal = data_controller.validate_uploaded_file(file=file)

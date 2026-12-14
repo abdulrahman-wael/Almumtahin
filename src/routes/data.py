@@ -6,8 +6,8 @@ from fastapi.responses import JSONResponse
 
 from ..controllers import DataController, ProcessController, ProjectController
 from ..helpers.config import get_settings, Settings
-from ..models import ResponseSignal, ProjectModel, DataChunkModel
-from ..models.db_schemas import DataChunk
+from ..models import ResponseSignal, ProjectModel, DataChunkModel, AssetModel, AssetTypeEnum
+from ..models.db_schemas import DataChunk, Asset
 from .schemas.data import ProcessRequest
 
 logger = logging.getLogger('favicorn.error')
@@ -59,10 +59,23 @@ async def upload_data(request: Request, project_id: str, file: UploadFile,
                 }
         )
 
+    asset_model = await AssetModel.create_instance(
+        db_client=request.app.db_client
+    )
+
+    asset_resource = Asset(
+        asset_project_id=project.id,
+        asset_size=file_path.stat().st_size,
+        asset_name=file_id,
+        asset_type=AssetTypeEnum.FILE.value,
+    )
+
+    asset_record = await asset_model.create_asset(asset=asset_resource)
+
     return JSONResponse(
             content={
                 'signal': ResponseSignal.FILE_UPLOAD_SUCCEDED.value,
-                'file_id': str(file_id)
+                'file_id': str(asset_record.id)
             }
     )
 

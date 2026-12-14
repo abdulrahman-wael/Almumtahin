@@ -35,7 +35,7 @@ class DataChunkModel(BaseDataModel):
 
     async def get_chunk(self, chunk_id: str):
         result = await self.collection.find_one({
-            "_id": ObjectId(chunk_id)
+            "id": ObjectId(chunk_id)
         })
 
         if result is None:

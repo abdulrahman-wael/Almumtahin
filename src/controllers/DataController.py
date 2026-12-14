@@ -34,7 +34,7 @@ class DataController(BaseController):
 
         new_file_path.parent.mkdir(parents=True, exist_ok=True)
 
-        return new_file_path, Path(cleanded_filename) / random_string
+        return new_file_path, random_string + '_' + cleanded_filename
 
     def get_clean_filename(self, orig_file_name: str):
         cleanded_filename = re.sub(r'[^\w.]', '', orig_file_name.strip())

@@ -32,7 +32,19 @@ class AssetModel(BaseDataModel):
         asset.id = result.inserted_id
         return asset
     
-    async def get_all_project_assets(self, asset_project_id: str):
-        return await self.collection.find({
-            "asset_project_id": ObjectId(asset_project_id) if isinstance(asset_project_id, str) else asset_project_id
+    async def get_all_project_assets(self, asset_project_id: str, asset_type: str):
+        asset_records= await self.collection.find({
+            "asset_project_id": ObjectId(asset_project_id),
+            "asset_type": asset_type
         }).to_list(length=None)
+
+        return [
+            Asset(**asset_record)
+            for asset_record in asset_records
+        ]
+    
+    async def get_one_asset(self, asset_name: str):
+        asset_record = await self.collection.find_one({
+            "asset_name": asset_name
+        })
+        return Asset(**asset_record)

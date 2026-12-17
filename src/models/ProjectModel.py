@@ -33,15 +33,15 @@ class ProjectModel(BaseDataModel):
 
         return project
 
-    async def get_project_or_create_one(self, project_id: str):
+    async def get_project_or_create_one(self, project_name: str):
 
         record = await self.collection.find_one({
-            "project_id": project_id
+            "project_name": project_name
         })
 
         if record is None:
             # create new project
-            project = Project(project_id=project_id)
+            project = Project(project_name=project_name)
             project = await self.create_project(project=project)
 
             return project
